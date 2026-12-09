@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusShare | Student Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Campus<span>Share.</span></div>
+        <nav>
+            <a href="#" data-view="home" class="active">🏠 Home</a>
+            <a href="#" data-view="buy">🛒 Buy <span class="badge" id="cartBadge" hidden>0</span></a>
+            <a href="#" data-view="sell">💲 Sell</a>
+            <a href="#" data-view="request">📩 Request</a>
+            <a href="#" data-view="account">👤 Account</a>
+            <a href="#" data-view="help">❓ Help</a>
+        </nav>
+        <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+    </aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div class="greeting">
+                <h2>Hello, <span id="userName">Student</span> 👋</h2>
+                <small>Welcome to the platform</small>
+            </div>
+
+            <!-- Notes strip -->
+            <div class="notes" id="notesList"></div>
+
+            <div class="top-actions">
+                <form id="searchForm">
+                    <input type="text" id="searchInput" placeholder="Find it in a flash...">
+                    <button type="submit">🔍</button>
+                </form>
+                <button id="themeToggle" class="theme-btn" title="Switch theme">☀️</button>
+            </div>
+        </header>
+
+        <p id="searchMessage"></p>
+
+        <!-- HOME VIEW -->
+        <div class="view" id="view-home">
+            <section class="subjects panel">
+    <div class="subject"><div class="circle">🖥️</div>CSE</div>
+    <div class="subject"><div class="circle">🤖</div>CAI</div>
+    <div class="subject"><div class="circle">🌐</div>CCE</div>
+    <div class="subject"><div class="circle">📊</div>AIDS</div>
+    <div class="subject"><div class="circle">⚛️</div>QC</div>
+    <div class="subject"><div class="circle">📡</div>ECE</div>
+</section>
+            <section class="grid">
+                <div class="panel">
+                    <h3>Discover Books</h3>
+                    <div class="items">
+                        <div class="item" data-name="dbms textbook">📕<small>DBMS</small></div>
+                        <div class="item" data-name="data structures book">📗<small>DSA</small></div>
+                        <div class="item" data-name="ielts book">📘<small>IELTS</small></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Find Your Essential Software &amp; Hardware</h3>
+                    <div class="items">
+                        <div class="item" data-name="vs code software">🧑‍💻<small>VS Code</small></div>
+                        <div class="item" data-name="word software">📄<small>Word</small></div>
+                        <div class="item" data-name="pycharm software">🐍<small>PyCharm</small></div>
+                        <div class="item" data-name="calculator hardware">🧮<small>Calculator</small></div>
+                        <div class="item" data-name="keyboard hardware">⌨️<small>Keyboard</small></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Find Essential Projects &amp; Term Papers</h3>
+                    <div class="items">
+                        <div class="item" data-name="library management project">📊<small>Library</small></div>
+                        <div class="item" data-name="web development project">🌐<small>Web Dev</small></div>
+                        <div class="item" data-name="term paper">📑<small>Term Paper</small></div>
+                        <div class="item" data-name="ai project">🤖<small>AI</small></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Necessary Notes</h3>
+                    <div class="items">
+                        <div class="item" data-name="dbms notes">📝<small>DBMS</small></div>
+                        <div class="item" data-name="os notes">🗒️<small>OS</small></div>
+                        <div class="item" data-name="maths notes">➗<small>Maths</small></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- BUY VIEW (products + cart) -->
+        <div class="view" id="view-buy" hidden>
+            <div class="buy-layout">
+                <section class="panel">
+                    <h3>Available Resources</h3>
+                    <div class="product-grid" id="productGrid"></div>
+                </section>
+
+                <aside class="panel cart-panel">
+                    <h3>🧺 Your Cart</h3>
+                    <div id="cartItems"></div>
+                    <div class="cart-total">Total: <strong id="cartTotal">₹0</strong></div>
+                    <button class="primary-btn" id="checkoutBtn">Checkout</button>
+                    <p class="cart-msg" id="cartMessage"></p>
+                </aside>
+            </div>
+        </div>
+
+        <!-- OTHER PAGES (coming soon) -->
+        <div class="view" id="view-soon" hidden>
+            <section class="panel">
+                <h3 id="soonTitle">Coming soon</h3>
+                <p class="muted">We'll build this page in an upcoming task.</p>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- New note modal -->
+<div class="overlay" id="noteModal" hidden>
+    <form class="modal" id="noteForm">
+        <div class="modal-head">
+            <h3>Share a note</h3>
+            <button type="button" class="close-btn" data-close="noteModal">✕</button>
+        </div>
+        <div class="chips" id="noteTypes">
+            <button type="button" class="chip selected" data-type="thought">💭 Thought</button>
+            <button type="button" class="chip" data-type="info">📢 Info</button>
+            <button type="button" class="chip" data-type="doubt">❓ Doubt</button>
+        </div>
+        <input type="text" id="noteInput" maxlength="60" placeholder="What's on your mind?" required>
+        <small class="muted"><span id="noteCount">0</span>/60 · disappears after 24 hours</small>
+        <button class="primary-btn" type="submit">Share</button>
+    </form>
+</div>
+
+<!-- Note thread modal -->
+<div class="overlay" id="threadModal" hidden>
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="threadAuthor"></h3>
+            <button type="button" class="close-btn" data-close="threadModal">✕</button>
+        </div>
+        <div class="thread-note" id="threadNote"></div>
+        <small class="muted" id="threadTime"></small>
+        <div class="replies" id="repliesList"></div>
+        <form id="replyForm" class="reply-form">
+            <input type="text" id="replyInput" maxlength="120" placeholder="Write a reply..." required>
+            <button type="submit" class="primary-btn small">Send</button>
+        </form>
+        <button class="link-btn" id="deleteNoteBtn" hidden>Delete my note</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
