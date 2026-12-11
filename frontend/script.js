@@ -32,7 +32,8 @@ themeBtn.addEventListener("click", function () {
     const current = document.documentElement.getAttribute("data-theme");
     applyTheme(current === "dark" ? "light" : "dark");
 });
-applyTheme(load("theme", "dark"));
+applyTheme(load("theme", "light"));
+
 /* ---------- Logged-in user ---------- */
 // Later, this will come from the Flask backend.
 const currentUser = load("currentUser", null);
@@ -50,20 +51,20 @@ $("#logoutBtn").addEventListener("click", function () {
     window.location.href = "login.html";
 });
 
-/* ---------- Page switching (Home / Buy / others) ---------- */
+/* ---------- Page switching ---------- */
 const navLinks = document.querySelectorAll(".sidebar nav a");
+const viewNames = ["home", "buy", "sell", "request", "account", "help"];
 
 function showView(name) {
-    const viewId = (name === "home" || name === "buy") ? name : "soon";
+    if (!viewNames.includes(name)) name = "home";
     document.querySelectorAll(".view").forEach(function (v) { v.hidden = true; });
-    $("#view-" + viewId).hidden = false;
+    $("#view-" + name).hidden = false;
 
-    if (viewId === "soon") {
-        $("#soonTitle").textContent = name.charAt(0).toUpperCase() + name.slice(1) + " page: coming soon";
-    }
     navLinks.forEach(function (a) {
         a.classList.toggle("active", a.dataset.view === name);
     });
+
+    if (name === "account") renderAccount();
     filterItems();
 }
 navLinks.forEach(function (a) {
@@ -107,39 +108,127 @@ searchForm.addEventListener("submit", function (event) {
 });
 
 /* ---------- Buy page: products + cart ---------- */
-const products = [
-    { id: 1, emoji: "📕", name: "DBMS Textbook", price: 250 },
-    { id: 2, emoji: "📗", name: "Data Structures Book", price: 300 },
-    { id: 3, emoji: "📘", name: "IELTS Book", price: 200 },
-    { id: 4, emoji: "📝", name: "DBMS Notes", price: 50 },
-    { id: 5, emoji: "🗒️", name: "OS Notes", price: 50 },
-    { id: 6, emoji: "🧮", name: "Scientific Calculator", price: 400 },
-    { id: 7, emoji: "⌨️", name: "Keyboard", price: 600 },
-    { id: 8, emoji: "📊", name: "Library Management Project", price: 500 },
-    { id: 9, emoji: "🌐", name: "Web Development Project", price: 450 }
-];
+const categoryEmoji = {
+    Book: "📕", Notes: "📝", Project: "💻", Software: "💿", Hardware: "🧮"
+};
+
+let products = load("products", null);
+if (!products) {
+    products = [
+        { id: 1, name: "DBMS Textbook", category: "Book", dept: "CSE", price: 250, desc: "Good condition", seller: "Ravi" },
+        { id: 2, name: "Data Structures Book", category: "Book", dept: "CAI", price: 300, desc: "", seller: "Sneha" },
+        { id: 3, name: "OS Notes", category: "Notes", dept: "CSE", price: 50, desc: "Handwritten", seller: "Arjun" },
+        { id: 4, name: "Scientific Calculator", category: "Hardware", dept: "ECE", price: 400, desc: "", seller: "Sneha" },
+        { id: 5, name: "Library Management Project", category: "Project", dept: "CSE", price: 500, desc: "Python + MySQL", seller: "Ravi" }
+    ];
+    save("products", products);
+}
 
 let cart = load("cart", []); // [{id, qty}]
 
 function renderProducts() {
     const grid = $("#productGrid");
     grid.innerHTML = "";
-    products.forEach(function (p) {
+
+    const cat = $("#filterCategory").value;
+    const dept = $("#filterDept").value;
+    const sort = $("#sortBy").value;
+
+    let list = products.filter(function (p) {
+        return (cat === "" || p.category === cat) &&
+               (dept === "" || p.dept === dept || p.dept === "All");
+    });
+    if (sort === "low") list = list.slice().sort(function (a, b) { return a.price - b.price; });
+    if (sort === "high") list = list.slice().sort(function (a, b) { return b.price - a.price; });
+
+    if (list.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = products.length === 0
+            ? "Nothing listed yet. Be the first to sell!"
+            : "No items match these filters.";
+        grid.appendChild(empty);
+        return;
+    }
+
+    list.forEach(function (p) {
         const card = document.createElement("div");
         card.className = "product";
-        card.dataset.name = p.name.toLowerCase();
-        card.innerHTML =
-            '<div class="emoji">' + p.emoji + '</div>' +
-            '<h4>' + p.name + '</h4>' +
-            '<div class="price">₹' + p.price + '</div>';
+        card.dataset.name = (p.name + " " + p.category + " " + p.dept).toLowerCase();
+
+        const media = document.createElement("div");
+        media.className = "emoji";
+        if (p.photo) {
+            const img = document.createElement("img");
+            img.src = p.photo;
+            img.alt = p.name;
+            img.className = "product-photo";
+            media.appendChild(img);
+        } else {
+            media.textContent = categoryEmoji[p.category] || "📦";
+        }
+
+        const title = document.createElement("h4");
+        title.textContent = p.name;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = p.category + " · " + p.dept + " · by " + p.seller;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = "₹" + p.price;
+
+        card.append(media, title, meta);
+
+        if (p.desc) {
+            const desc = document.createElement("div");
+            desc.className = "desc";
+            desc.textContent = p.desc;
+            card.appendChild(desc);
+        }
+
         const btn = document.createElement("button");
         btn.className = "primary-btn";
         btn.textContent = "Add to cart";
-        btn.addEventListener("click", function () { addToCart(p.id); });
-        card.appendChild(btn);
+        btn.addEventListener("click", function (event) {
+            event.stopPropagation(); // don't open the popup
+            addToCart(p.id);
+        });
+
+        card.append(price, btn);
+        card.addEventListener("click", function () { openProduct(p); });
         grid.appendChild(card);
     });
+
+    filterItems(); // keep the search filter applied
 }
+
+function openProduct(p) {
+    const media = $("#pmMedia");
+    media.innerHTML = "";
+    if (p.photo) {
+        const img = document.createElement("img");
+        img.src = p.photo;
+        img.alt = p.name;
+        media.appendChild(img);
+    } else {
+        media.textContent = categoryEmoji[p.category] || "📦";
+    }
+    $("#pmTitle").textContent = p.name;
+    $("#pmMeta").textContent = p.category + " · " + p.dept + " · sold by " + p.seller;
+    $("#pmDesc").textContent = p.desc || "No description added.";
+    $("#pmPrice").textContent = "₹" + p.price;
+    $("#pmAdd").onclick = function () {
+        addToCart(p.id);
+        closeModal("productModal");
+    };
+    openModal("productModal");
+}
+
+["#filterCategory", "#filterDept", "#sortBy"].forEach(function (selector) {
+    $(selector).addEventListener("change", renderProducts);
+});
 
 function addToCart(id) {
     const existing = cart.find(function (c) { return c.id === id; });
@@ -166,6 +255,11 @@ function renderCart() {
     box.innerHTML = "";
     let total = 0;
     let count = 0;
+
+    // Remove cart entries whose product no longer exists
+    cart = cart.filter(function (c) {
+        return products.some(function (p) { return p.id === c.id; });
+    });
 
     if (cart.length === 0) {
         const empty = document.createElement("p");
@@ -219,6 +313,120 @@ $("#checkoutBtn").addEventListener("click", function () {
 renderProducts();
 renderCart();
 
+/* ---------- Sell page ---------- */
+function renderMyListings() {
+    const box = $("#myListings");
+    box.innerHTML = "";
+    const mine = products.filter(function (p) { return p.seller === userName; });
+
+    if (mine.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "You haven't listed anything yet.";
+        box.appendChild(empty);
+        return;
+    }
+
+    mine.forEach(function (p) {
+        const row = document.createElement("div");
+        row.className = "my-row";
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = (categoryEmoji[p.category] || "📦") + " " + p.name + " · ₹" + p.price;
+
+        const del = document.createElement("button");
+        del.className = "del";
+        del.textContent = "🗑️";
+        del.title = "Delete listing";
+        del.addEventListener("click", function () {
+            products = products.filter(function (x) { return x.id !== p.id; });
+            save("products", products);
+            renderProducts();
+            renderCart();
+            renderMyListings();
+        });
+
+        row.append(name, del);
+        box.appendChild(row);
+    });
+}
+
+let photoData = "";
+
+$("#sellPhoto").addEventListener("change", function () {
+    const file = this.files[0];
+    const preview = $("#photoPreview");
+    photoData = "";
+    preview.hidden = true;
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        $("#sellError").textContent = "Please choose an image file.";
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+            // Shrink the photo so it is small enough to store
+            const scale = Math.min(1, 400 / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            photoData = canvas.toDataURL("image/jpeg", 0.7);
+            preview.src = photoData;
+            preview.hidden = false;
+        };
+        img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+$("#sellForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const error = $("#sellError");
+
+    const title = $("#sellTitle").value.trim();
+    const category = $("#sellCategory").value;
+    const dept = $("#sellDept").value;
+    const price = Number($("#sellPrice").value);
+    const desc = $("#sellDesc").value.trim();
+
+    if (title.length < 3) {
+        error.textContent = "Please enter a title (at least 3 letters).";
+    } else if (category === "") {
+        error.textContent = "Please select a category.";
+    } else if (dept === "") {
+        error.textContent = "Please select a department.";
+    } else if ($("#sellPrice").value === "" || price < 0) {
+        error.textContent = "Please enter a valid price.";
+    } else {
+        error.textContent = "";
+        products.unshift({
+            id: Date.now(),
+            name: title,
+            category: category,
+            dept: dept,
+            price: price,
+            desc: desc,
+            seller: userName,
+            photo: photoData
+        });
+        save("products", products);
+        $("#sellForm").reset();
+        photoData = "";
+        $("#photoPreview").hidden = true;
+        renderProducts();
+        renderMyListings();
+        showView("buy");
+    }
+});
+
+renderMyListings();
+
 /* ---------- Notes (like Instagram notes) ---------- */
 // For now notes are saved in this browser only.
 // When Flask + database are ready, they will be shared with everyone.
@@ -245,9 +453,10 @@ function activeNotes() {
 }
 
 function avatarColor(name) {
+    const colors = ["#EA7186", "#7A77B9", "#BD9DEA", "#E08A5B"];
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    return "hsl(" + (Math.abs(hash) % 360) + ", 55%, 50%)";
+    return colors[Math.abs(hash) % colors.length];
 }
 
 function timeAgo(time) {
@@ -390,5 +599,274 @@ $("#deleteNoteBtn").addEventListener("click", function () {
     renderNotes();
 });
 
+/* ---------- Request page ---------- */
+// For now requests are saved in this browser only. Flask will share them later.
+let requests = load("requests", null);
+if (!requests) {
+    const now = Date.now();
+    requests = [
+        { id: 1, title: "Operating Systems notes", category: "Notes", dept: "CSE", details: "Unit 2 and 3 needed", author: "Ravi", time: now - 5400000, fulfilled: false, replies: [] },
+        { id: 2, title: "Digital Electronics textbook", category: "Book", dept: "ECE", details: "Any edition", author: "Sneha", time: now - 10800000, fulfilled: false, replies: [{ author: "Arjun", text: "I have this, message me!" }] }
+    ];
+    save("requests", requests);
+}
+
+function saveRequests() { save("requests", requests); }
+
+function renderRequests() {
+    const box = $("#requestList");
+    box.innerHTML = "";
+
+    if (requests.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No requests yet. Post the first one!";
+        box.appendChild(empty);
+        return;
+    }
+
+    requests.forEach(function (r) {
+        const card = document.createElement("div");
+        card.className = "request-card" + (r.fulfilled ? " done" : "");
+        card.dataset.name = (r.title + " " + r.category + " " + r.dept).toLowerCase();
+
+        // Title + status
+        const head = document.createElement("div");
+        head.className = "request-head";
+        const title = document.createElement("h4");
+        title.textContent = r.title;
+        const status = document.createElement("span");
+        status.className = "tag" + (r.fulfilled ? " done" : "");
+        status.textContent = r.fulfilled ? "✅ Fulfilled" : "🔎 Looking";
+        head.append(title, status);
+
+        // Meta line
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = r.category + " · " + r.dept + " · by " + r.author + " · " + timeAgo(r.time);
+
+        card.append(head, meta);
+
+        if (r.details) {
+            const details = document.createElement("div");
+            details.className = "details";
+            details.textContent = r.details;
+            card.appendChild(details);
+        }
+
+        // Replies
+        const replies = document.createElement("div");
+        replies.className = "request-replies";
+        r.replies.forEach(function (rep) {
+            const div = document.createElement("div");
+            div.className = "reply";
+            const who = document.createElement("b");
+            who.textContent = rep.author;
+            const msg = document.createElement("span");
+            msg.textContent = rep.text;
+            div.append(who, msg);
+            replies.appendChild(div);
+        });
+        card.appendChild(replies);
+
+        // Reply form
+        const form = document.createElement("form");
+        form.className = "reply-form";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 120;
+        input.placeholder = "I have this / I can help...";
+        const send = document.createElement("button");
+        send.type = "submit";
+        send.className = "primary-btn small";
+        send.textContent = "Reply";
+        form.append(input, send);
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const text = input.value.trim();
+            if (text === "") return;
+            r.replies.push({ author: userName || "Student", text: text });
+            saveRequests();
+            renderRequests();
+        });
+        card.appendChild(form);
+
+        // Owner actions
+        if (r.author === userName) {
+            const actions = document.createElement("div");
+            actions.className = "request-actions";
+
+            const toggle = document.createElement("button");
+            toggle.textContent = r.fulfilled ? "Reopen" : "Mark as fulfilled";
+            toggle.addEventListener("click", function () {
+                r.fulfilled = !r.fulfilled;
+                saveRequests();
+                renderRequests();
+            });
+
+            const del = document.createElement("button");
+            del.className = "danger";
+            del.textContent = "Delete";
+            del.addEventListener("click", function () {
+                requests = requests.filter(function (x) { return x.id !== r.id; });
+                saveRequests();
+                renderRequests();
+            });
+
+            actions.append(toggle, del);
+            card.appendChild(actions);
+        }
+
+        box.appendChild(card);
+    });
+
+    filterItems(); // keep search filter applied
+}
+
+$("#requestForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const error = $("#reqError");
+
+    const title = $("#reqTitle").value.trim();
+    const category = $("#reqCategory").value;
+    const dept = $("#reqDept").value;
+    const details = $("#reqDetails").value.trim();
+
+    if (title.length < 3) {
+        error.textContent = "Please describe what you need (at least 3 letters).";
+    } else if (category === "") {
+        error.textContent = "Please select a category.";
+    } else if (dept === "") {
+        error.textContent = "Please select a department.";
+    } else {
+        error.textContent = "";
+        requests.unshift({
+            id: Date.now(),
+            title: title,
+            category: category,
+            dept: dept,
+            details: details,
+            author: userName,
+            time: Date.now(),
+            fulfilled: false,
+            replies: []
+        });
+        saveRequests();
+        $("#requestForm").reset();
+        renderRequests();
+    }
+});
+
+renderRequests();
+
+/* ---------- Account page ---------- */
+function renderAccount() {
+    const me = userName || "Student";
+
+    const avatar = $("#profileAvatar");
+    avatar.style.background = avatarColor(me);
+    avatar.textContent = me.charAt(0).toUpperCase();
+
+    $("#profileName").textContent = me;
+    $("#profileEmail").textContent = currentUser ? currentUser.email : "";
+    $("#profileDept").textContent = currentUser && currentUser.dept ? currentUser.dept : "No department";
+
+    if (currentUser && currentUser.dept) $("#profileDeptSelect").value = currentUser.dept;
+
+    const myListings = products.filter(function (p) { return p.seller === me; });
+    const myReqs = requests.filter(function (r) { return r.author === me; });
+    const cartCount = cart.reduce(function (sum, c) { return sum + c.qty; }, 0);
+
+    $("#statListings").textContent = myListings.length;
+    $("#statRequests").textContent = myReqs.length;
+    $("#statCart").textContent = cartCount;
+
+    const box = $("#myRequests");
+    box.innerHTML = "";
+    if (myReqs.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "You haven't posted any requests yet.";
+        box.appendChild(empty);
+    }
+    myReqs.forEach(function (r) {
+        const row = document.createElement("div");
+        row.className = "my-row";
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = r.title + " · " + r.dept;
+        const status = document.createElement("span");
+        status.className = "tag" + (r.fulfilled ? " done" : "");
+        status.textContent = r.fulfilled ? "✅ Fulfilled" : "🔎 Looking";
+        row.append(name, status);
+        box.appendChild(row);
+    });
+}
+
+$("#profileForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const dept = $("#profileDeptSelect").value;
+    if (!currentUser) return;
+
+    currentUser.dept = dept;
+    save("currentUser", currentUser);
+
+    // Keep the saved accounts list in sync
+    const users = load("users", []);
+    users.forEach(function (u) {
+        if (u.email === currentUser.email) u.dept = dept;
+    });
+    save("users", users);
+
+    $("#profileDept").textContent = dept;
+    $("#profileMsg").textContent = "Saved ✔";
+});
+
+$("#accountLogout").addEventListener("click", function () {
+    try { localStorage.removeItem("currentUser"); } catch (e) {}
+    window.location.href = "login.html";
+});
+
+/* ---------- Help page ---------- */
+$("#feedbackForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const text = $("#feedbackText").value.trim();
+    const msg = $("#feedbackMsg");
+
+    if (text.length < 5) {
+        msg.textContent = "Please write at least 5 characters.";
+        return;
+    }
+    // For now feedback is saved in this browser only. Flask will store it later.
+    const feedback = load("feedback", []);
+    feedback.push({ author: userName || "Student", text: text, time: Date.now() });
+    save("feedback", feedback);
+
+    $("#feedbackText").value = "";
+    msg.textContent = "Thanks! Your feedback was saved ✔";
+});
+
+/* ---------- Home: department circles and cards open the Buy page ---------- */
+document.querySelectorAll(".subject").forEach(function (subject) {
+    subject.addEventListener("click", function () {
+        searchInput.value = "";
+        $("#filterCategory").value = "";
+        $("#filterDept").value = subject.dataset.dept;
+        renderProducts();
+        showView("buy");
+    });
+});
+
+document.querySelectorAll("#view-home .item").forEach(function (item) {
+    item.addEventListener("click", function () {
+        $("#filterCategory").value = "";
+        $("#filterDept").value = "";
+        searchInput.value = item.dataset.name;
+        renderProducts();
+        showView("buy");
+    });
+});
+
+/* ---------- Start ---------- */
 renderNotes();
 showView("home");

@@ -13,7 +13,7 @@ function save(key, value) {
 }
 
 // Use the saved theme
-document.documentElement.setAttribute("data-theme", load("theme", "dark"));
+document.documentElement.setAttribute("data-theme", load("theme", "light"));
 
 // Already logged in? Go to the dashboard
 if (load("currentUser", null)) {
@@ -23,10 +23,14 @@ if (load("currentUser", null)) {
 /* ---------- Switch between Login and Sign Up ---------- */
 function showTab(tab) {
     const isLogin = tab === "login";
+    const isSignup = tab === "signup";
+    const isForgot = tab === "forgot";
     $("#loginForm").hidden = !isLogin;
-    $("#signupForm").hidden = isLogin;
+    $("#signupForm").hidden = !isSignup;
+    $("#forgotForm").hidden = !isForgot;
+    $(".auth-tabs").hidden = isForgot;
     $("#tabLogin").classList.toggle("selected", isLogin);
-    $("#tabSignup").classList.toggle("selected", !isLogin);
+    $("#tabSignup").classList.toggle("selected", isSignup);
 }
 $("#tabLogin").addEventListener("click", function () { showTab("login"); });
 $("#tabSignup").addEventListener("click", function () { showTab("signup"); });
@@ -95,4 +99,30 @@ $("#loginForm").addEventListener("submit", function (event) {
 
     save("currentUser", { name: user.name, email: user.email, dept: user.dept });
     window.location.href = "index.html";
+});
+
+/* ---------- Forgot password ---------- */
+$("#showForgot").addEventListener("click", function () {
+    $("#forgotError").textContent = "";
+    $("#forgotMsg").textContent = "";
+    showTab("forgot");
+});
+$("#backToLogin").addEventListener("click", function () { showTab("login"); });
+
+$("#forgotForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const error = $("#forgotError");
+    const msg = $("#forgotMsg");
+    const email = $("#forgotEmail").value.trim().toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    msg.textContent = "";
+    if (!emailPattern.test(email)) {
+        error.textContent = "Please enter a valid email address.";
+        return;
+    }
+    error.textContent = "";
+    // Same message whether or not the email exists (this is how real sites protect accounts).
+    // The backend will send the real email later.
+    msg.textContent = "If this email is registered, reset instructions will be sent to it.";
 });

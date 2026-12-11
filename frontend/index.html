@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusShare | Student Marketplace</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -46,13 +48,14 @@
         <!-- HOME VIEW -->
         <div class="view" id="view-home">
             <section class="subjects panel">
-    <div class="subject"><div class="circle">🖥️</div>CSE</div>
-    <div class="subject"><div class="circle">🤖</div>CAI</div>
-    <div class="subject"><div class="circle">🌐</div>CCE</div>
-    <div class="subject"><div class="circle">📊</div>AIDS</div>
-    <div class="subject"><div class="circle">⚛️</div>QC</div>
-    <div class="subject"><div class="circle">📡</div>ECE</div>
+    <div class="subject" data-dept="CSE"><div class="circle">🖥️</div>CSE</div>
+    <div class="subject" data-dept="CAI"><div class="circle">🤖</div>CAI</div>
+    <div class="subject" data-dept="CCE"><div class="circle">🌐</div>CCE</div>
+    <div class="subject" data-dept="AIDS"><div class="circle">📊</div>AIDS</div>
+    <div class="subject" data-dept="QC"><div class="circle">⚛️</div>QC</div>
+    <div class="subject" data-dept="ECE"><div class="circle">📡</div>ECE</div>
 </section>
+
             <section class="grid">
                 <div class="panel">
                     <h3>Discover Books</h3>
@@ -100,8 +103,31 @@
             <div class="buy-layout">
                 <section class="panel">
                     <h3>Available Resources</h3>
-                    <div class="product-grid" id="productGrid"></div>
-                </section>
+<div class="filters">
+    <select id="filterCategory">
+        <option value="">All categories</option>
+        <option>Book</option>
+        <option>Notes</option>
+        <option>Project</option>
+        <option>Software</option>
+        <option>Hardware</option>
+    </select>
+    <select id="filterDept">
+        <option value="">All departments</option>
+        <option>CSE</option>
+        <option>CAI</option>
+        <option>CCE</option>
+        <option>AIDS</option>
+        <option>QC</option>
+        <option>ECE</option>
+    </select>
+    <select id="sortBy">
+        <option value="new">Newest first</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+    </select>
+</div>
+<div class="product-grid" id="productGrid"></div>
 
                 <aside class="panel cart-panel">
                     <h3>🧺 Your Cart</h3>
@@ -113,12 +139,196 @@
             </div>
         </div>
 
-        <!-- OTHER PAGES (coming soon) -->
-        <div class="view" id="view-soon" hidden>
-            <section class="panel">
-                <h3 id="soonTitle">Coming soon</h3>
-                <p class="muted">We'll build this page in an upcoming task.</p>
-            </section>
+        <!-- SELL VIEW -->
+        <div class="view" id="view-sell" hidden>
+            <div class="buy-layout">
+                <section class="panel">
+                    <h3>💲 List an item for sale</h3>
+                    <form id="sellForm" class="auth-form" novalidate>
+                        <label>Title
+                            <input type="text" id="sellTitle" maxlength="40" placeholder="e.g. DBMS Textbook (Korth)">
+                        </label>
+                        <label>Category
+                            <select id="sellCategory">
+                                <option value="">Select category</option>
+                                <option>Book</option>
+                                <option>Notes</option>
+                                <option>Project</option>
+                                <option>Software</option>
+                                <option>Hardware</option>
+                            </select>
+                        </label>
+                        <label>Department
+                            <select id="sellDept">
+                                <option value="">Select department</option>
+                                <option>CSE</option>
+                                <option>CAI</option>
+                                <option>CCE</option>
+                                <option>AIDS</option>
+                                <option>QC</option>
+                                <option>ECE</option>
+                                <option>All</option>
+                            </select>
+                        </label>
+                        <label>Price (₹)
+                            <input type="number" id="sellPrice" min="0" placeholder="e.g. 250">
+                        </label>
+                        <label>Description (optional)
+                            <input type="text" id="sellDesc" maxlength="80" placeholder="Condition, edition, etc.">
+                        </label>
+                        <label>Photo (optional)
+    <input type="file" id="sellPhoto" accept="image/*">
+</label>
+<img id="photoPreview" class="photo-preview" alt="Photo preview" hidden>
+                        <p class="error" id="sellError"></p>
+                        <button class="primary-btn" type="submit">List item</button>
+                    </form>
+                </section>
+
+                <aside class="panel">
+                    <h3>My listings</h3>
+                    <div id="myListings"></div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- REQUEST VIEW -->
+        <div class="view" id="view-request" hidden>
+            <div class="buy-layout">
+                <section class="panel">
+                    <h3>📩 Requests from students</h3>
+                    <div id="requestList"></div>
+                </section>
+
+                <aside class="panel">
+                    <h3>Can't find something?</h3>
+                    <form id="requestForm" class="auth-form" novalidate>
+                        <label>What do you need?
+                            <input type="text" id="reqTitle" maxlength="50" placeholder="e.g. Operating Systems notes">
+                        </label>
+                        <label>Category
+                            <select id="reqCategory">
+                                <option value="">Select category</option>
+                                <option>Book</option>
+                                <option>Notes</option>
+                                <option>Project</option>
+                                <option>Software</option>
+                                <option>Hardware</option>
+                            </select>
+                        </label>
+                        <label>Department
+                            <select id="reqDept">
+                                <option value="">Select department</option>
+                                <option>CSE</option>
+                                <option>CAI</option>
+                                <option>CCE</option>
+                                <option>AIDS</option>
+                                <option>QC</option>
+                                <option>ECE</option>
+                                <option>All</option>
+                            </select>
+                        </label>
+                        <label>Details (optional)
+                            <input type="text" id="reqDetails" maxlength="100" placeholder="Edition, semester, budget...">
+                        </label>
+                        <p class="error" id="reqError"></p>
+                        <button class="primary-btn" type="submit">Post request</button>
+                    </form>
+                </aside>
+            </div>
+        </div>
+
+        <!-- ACCOUNT VIEW -->
+        <div class="view" id="view-account" hidden>
+            <div class="buy-layout">
+                <section class="panel">
+                    <div class="profile-head">
+                        <div class="profile-avatar" id="profileAvatar"></div>
+                        <div>
+                            <h3 id="profileName"></h3>
+                            <p class="muted" id="profileEmail"></p>
+                            <span class="tag" id="profileDept"></span>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat"><strong id="statListings">0</strong><small>Listings</small></div>
+                        <div class="stat"><strong id="statRequests">0</strong><small>Requests</small></div>
+                        <div class="stat"><strong id="statCart">0</strong><small>In cart</small></div>
+                    </div>
+
+                    <h3>My requests</h3>
+                    <div id="myRequests"></div>
+                </section>
+
+                <aside class="panel">
+                    <h3>Edit profile</h3>
+                    <form id="profileForm" class="auth-form" novalidate>
+                        <label>Department
+                            <select id="profileDeptSelect">
+                                <option>CSE</option>
+                                <option>CAI</option>
+                                <option>CCE</option>
+                                <option>AIDS</option>
+                                <option>QC</option>
+                                <option>ECE</option>
+                            </select>
+                        </label>
+                        <p class="cart-msg" id="profileMsg"></p>
+                        <button class="primary-btn" type="submit">Save changes</button>
+                    </form>
+                    <button class="outline-btn" id="accountLogout">🚪 Logout</button>
+                </aside>
+            </div>
+        </div>
+
+        <!-- HELP VIEW -->
+        <div class="view" id="view-help" hidden>
+            <div class="buy-layout">
+                <section class="panel">
+                    <h3>❓ Frequently asked questions</h3>
+
+                    <details class="faq" data-name="how to buy cart add item">
+                        <summary>How do I buy something?</summary>
+                        <p>Open the Buy page, tap "Add to cart" on any item, then check your cart on the same page.</p>
+                    </details>
+                    <details class="faq" data-name="how to sell list item price">
+                        <summary>How do I sell a book, notes or project?</summary>
+                        <p>Open the Sell page, fill in the title, category, department and price, then tap "List item". It appears on the Buy page straight away.</p>
+                    </details>
+                    <details class="faq" data-name="request can't find something">
+                        <summary>I can't find what I need. What should I do?</summary>
+                        <p>Post it on the Request page. Other students can reply "I have this", and you can mark it as fulfilled later.</p>
+                    </details>
+                    <details class="faq" data-name="notes share thought doubt info 24 hours">
+                        <summary>What are Notes?</summary>
+                        <p>Notes are short messages (60 characters) at the top of the page. Share a thought, info or doubt. Others can reply, and your note disappears after 24 hours.</p>
+                    </details>
+                    <details class="faq" data-name="dark light theme mode">
+                        <summary>How do I switch between dark and light mode?</summary>
+                        <p>Tap the ☀️ / 🌙 button next to the search bar. CampusShare remembers your choice.</p>
+                    </details>
+                    <details class="faq" data-name="department change account profile">
+                        <summary>How do I change my department?</summary>
+                        <p>Go to Account, choose your department and tap "Save changes".</p>
+                    </details>
+                    <details class="faq" data-name="payment checkout safety meet">
+                        <summary>How does payment work?</summary>
+                        <p>Checkout is not connected yet. It will be added with the backend. Until then, always meet inside the campus to exchange items.</p>
+                    </details>
+                </section>
+
+                <aside class="panel">
+                    <h3>💬 Send feedback</h3>
+                    <form id="feedbackForm" class="auth-form" novalidate>
+                        <label>Your message
+                            <textarea id="feedbackText" rows="4" maxlength="300" placeholder="Report a problem or suggest an idea..."></textarea>
+                        </label>
+                        <p class="cart-msg" id="feedbackMsg"></p>
+                        <button class="primary-btn" type="submit">Send</button>
+                    </form>
+                </aside>
+            </div>
         </div>
     </main>
 </div>
@@ -158,7 +368,20 @@
         <button class="link-btn" id="deleteNoteBtn" hidden>Delete my note</button>
     </div>
 </div>
-
+<!-- Product details modal -->
+<div class="overlay" id="productModal" hidden>
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="pmTitle"></h3>
+            <button type="button" class="close-btn" data-close="productModal">✕</button>
+        </div>
+        <div class="pm-media" id="pmMedia"></div>
+        <p class="muted" id="pmMeta"></p>
+        <p id="pmDesc"></p>
+        <div class="pm-price" id="pmPrice"></div>
+        <button class="primary-btn" id="pmAdd">Add to cart</button>
+    </div>
+</div>
 <script src="script.js"></script>
 </body>
 </html>

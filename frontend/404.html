@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page not found | CampusShare</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+    <div class="auth-card panel not-found">
+        <div class="logo">Campus<span>Share.</span></div>
+        <div class="nf-code">404</div>
+        <h3>We couldn't find that page</h3>
+        <p class="muted">The link may be wrong, or the page may have moved.</p>
+        <a href="index.html" class="primary-btn nf-btn">Back to Home</a>
+    </div>
+
+    <script>
+        // Use the theme the student chose
+        try {
+            var theme = JSON.parse(localStorage.getItem("theme"));
+            document.documentElement.setAttribute("data-theme", theme || "light");
+        } catch (e) {}
+    </script>
+</body>
+</html>

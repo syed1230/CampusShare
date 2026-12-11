@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusShare | Login</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="auth-body">
@@ -26,6 +27,7 @@
             </label>
             <p class="error" id="loginError"></p>
             <button class="primary-btn" type="submit">Login</button>
+            <button type="button" class="text-link" id="showForgot">Forgot password?</button>
         </form>
 
         <!-- Sign up form -->
@@ -55,6 +57,19 @@
             </label>
             <p class="error" id="signupError"></p>
             <button class="primary-btn" type="submit">Create account</button>
+        </form>
+
+        <!-- Forgot password form -->
+        <form id="forgotForm" class="auth-form" novalidate hidden>
+            <h3>Reset your password</h3>
+            <p class="muted">Enter your college email and we will send you reset instructions.</p>
+            <label>Email
+                <input type="email" id="forgotEmail" placeholder="you@college.edu">
+            </label>
+            <p class="error" id="forgotError"></p>
+            <p class="cart-msg" id="forgotMsg"></p>
+            <button class="primary-btn" type="submit">Send reset link</button>
+            <button type="button" class="text-link" id="backToLogin">Back to login</button>
         </form>
     </div>
 
