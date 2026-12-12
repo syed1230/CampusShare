@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusShare | Student Marketplace</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -47,54 +46,72 @@
 
         <!-- HOME VIEW -->
         <div class="view" id="view-home">
-            <section class="subjects panel">
-    <div class="subject" data-dept="CSE"><div class="circle">🖥️</div>CSE</div>
-    <div class="subject" data-dept="CAI"><div class="circle">🤖</div>CAI</div>
-    <div class="subject" data-dept="CCE"><div class="circle">🌐</div>CCE</div>
-    <div class="subject" data-dept="AIDS"><div class="circle">📊</div>AIDS</div>
-    <div class="subject" data-dept="QC"><div class="circle">⚛️</div>QC</div>
-    <div class="subject" data-dept="ECE"><div class="circle">📡</div>ECE</div>
-</section>
 
             <section class="grid">
-                <div class="panel">
-                    <h3>Discover Books</h3>
-                    <div class="items">
-                        <div class="item" data-name="dbms textbook">📕<small>DBMS</small></div>
-                        <div class="item" data-name="data structures book">📗<small>DSA</small></div>
-                        <div class="item" data-name="ielts book">📘<small>IELTS</small></div>
+                <!-- Departments + Study Materials side by side -->
+                <div class="split">
+                    <div class="panel dept-panel">
+                        <h3>🎓 Departments</h3>
+                        <p class="muted panel-note">Tap a department to see its semester-wise subjects.</p>
+                        <div class="subjects">
+                            <div class="subject" data-dept="CSE"><div class="circle">🖥️</div>CSE</div>
+                            <div class="subject" data-dept="CAI"><div class="circle">🤖</div>CAI</div>
+                            <div class="subject" data-dept="CCE"><div class="circle">🌐</div>CCE</div>
+                            <div class="subject" data-dept="AIDS"><div class="circle">📊</div>AIDS</div>
+                            <div class="subject" data-dept="QC"><div class="circle">⚛️</div>QC</div>
+                            <div class="subject" data-dept="ECE"><div class="circle">📡</div>ECE</div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>📚 Study Materials</h3>
+                        <p class="muted panel-note">Tap one to see what students are sharing.</p>
+                        <div class="items">
+                            <div class="item study-item" data-category="Previous Paper" data-name="previous papers question papers exam">📄<small>Previous Papers</small></div>
+                            <div class="item study-item" data-category="Assignment" data-name="assignments homework">📋<small>Assignments</small></div>
+                            <div class="item study-item" data-category="Project" data-name="projects mini project final year">💻<small>Projects</small></div>
+                            <div class="item study-item" data-category="Lab Manual" data-name="lab manual record experiments">🧪<small>Lab Manuals</small></div>
+                            <div class="item study-item" data-category="PPT" data-name="ppt slides presentation">📊<small>PPTs</small></div>
+                            <div class="item study-item" data-category="Word Doc" data-name="word doc document docx">📃<small>Word Docs</small></div>
+                            <div class="item study-item" data-category="Notes" data-name="notes study material">📝<small>Notes</small></div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="panel">
-                    <h3>Find Your Essential Software &amp; Hardware</h3>
+                    <h3>🧰 Tools</h3>
+                    <p class="muted panel-note">Tap an icon to open the official website.</p>
                     <div class="items">
-                        <div class="item" data-name="vs code software">🧑‍💻<small>VS Code</small></div>
-                        <div class="item" data-name="word software">📄<small>Word</small></div>
-                        <div class="item" data-name="pycharm software">🐍<small>PyCharm</small></div>
-                        <div class="item" data-name="calculator hardware">🧮<small>Calculator</small></div>
-                        <div class="item" data-name="keyboard hardware">⌨️<small>Keyboard</small></div>
+                        <a class="item" href="https://code.visualstudio.com" target="_blank" rel="noopener noreferrer" data-name="vs code visual studio code editor tool">🧑‍💻<small>VS Code</small></a>
+                        <a class="item" href="https://jupyter.org" target="_blank" rel="noopener noreferrer" data-name="jupyter notebook tool">📓<small>Jupyter</small></a>
+                        <a class="item" href="https://www.mathworks.com/products/matlab.html" target="_blank" rel="noopener noreferrer" data-name="matlab tool">📐<small>MATLAB</small></a>
+                        <a class="item" href="https://github.com" target="_blank" rel="noopener noreferrer" data-name="github git tool">🐙<small>GitHub</small></a>
+                        <a class="item" href="https://colab.research.google.com" target="_blank" rel="noopener noreferrer" data-name="google colab tool">☁️<small>Colab</small></a>
+                        <a class="item" href="https://www.mysql.com" target="_blank" rel="noopener noreferrer" data-name="mysql database tool">🐬<small>MySQL</small></a>
+                        <a class="item" href="https://www.programiz.com" target="_blank" rel="noopener noreferrer" data-name="programiz online compiler tool">⌨️<small>Programiz</small></a>
+                        <a class="item" href="https://www.jetbrains.com/pycharm/" target="_blank" rel="noopener noreferrer" data-name="pycharm python ide tool">🐍<small>PyCharm</small></a>
+                        <a class="item" href="https://www.python.org" target="_blank" rel="noopener noreferrer" data-name="python tool">🐍<small>Python</small></a>
+                        <a class="item" href="https://www.kaggle.com" target="_blank" rel="noopener noreferrer" data-name="kaggle data science tool">📈<small>Kaggle</small></a>
                     </div>
                 </div>
 
                 <div class="panel">
-                    <h3>Find Essential Projects &amp; Term Papers</h3>
+                    <h3>💻 Coding Practice &amp; Courses</h3>
+                    <p class="muted panel-note">Practice problems, free courses and certificates.</p>
                     <div class="items">
-                        <div class="item" data-name="library management project">📊<small>Library</small></div>
-                        <div class="item" data-name="web development project">🌐<small>Web Dev</small></div>
-                        <div class="item" data-name="term paper">📑<small>Term Paper</small></div>
-                        <div class="item" data-name="ai project">🤖<small>AI</small></div>
+                        <a class="item" href="https://www.hackerrank.com" target="_blank" rel="noopener noreferrer" data-name="hackerrank coding practice">🟩<small>HackerRank</small></a>
+                        <a class="item" href="https://leetcode.com" target="_blank" rel="noopener noreferrer" data-name="leetcode coding practice">🧩<small>LeetCode</small></a>
+                        <a class="item" href="https://www.codechef.com" target="_blank" rel="noopener noreferrer" data-name="codechef coding practice contest">👨‍🍳<small>CodeChef</small></a>
+                        <a class="item" href="https://codeforces.com" target="_blank" rel="noopener noreferrer" data-name="codeforces coding contest">🏁<small>Codeforces</small></a>
+                        <a class="item" href="https://www.geeksforgeeks.org" target="_blank" rel="noopener noreferrer" data-name="geeksforgeeks gfg coding courses">🌿<small>GeeksforGeeks</small></a>
+                        <a class="item" href="https://skillbuilder.aws" target="_blank" rel="noopener noreferrer" data-name="aws amazon skill builder cloud course">☁️<small>AWS</small></a>
+                        <a class="item" href="https://infyspringboard.onwingspan.com" target="_blank" rel="noopener noreferrer" data-name="infosys springboard course certificate">🎓<small>Infosys Springboard</small></a>
+                        <a class="item" href="https://nptel.ac.in" target="_blank" rel="noopener noreferrer" data-name="nptel swayam course certificate">📡<small>NPTEL</small></a>
+                        <a class="item" href="https://www.coursera.org" target="_blank" rel="noopener noreferrer" data-name="coursera online course">📚<small>Coursera</small></a>
+                        <a class="item" href="https://www.freecodecamp.org" target="_blank" rel="noopener noreferrer" data-name="freecodecamp web development course">🔥<small>freeCodeCamp</small></a>
                     </div>
                 </div>
 
-                <div class="panel">
-                    <h3>Necessary Notes</h3>
-                    <div class="items">
-                        <div class="item" data-name="dbms notes">📝<small>DBMS</small></div>
-                        <div class="item" data-name="os notes">🗒️<small>OS</small></div>
-                        <div class="item" data-name="maths notes">➗<small>Maths</small></div>
-                    </div>
-                </div>
             </section>
         </div>
 
@@ -103,31 +120,37 @@
             <div class="buy-layout">
                 <section class="panel">
                     <h3>Available Resources</h3>
-<div class="filters">
-    <select id="filterCategory">
-        <option value="">All categories</option>
-        <option>Book</option>
-        <option>Notes</option>
-        <option>Project</option>
-        <option>Software</option>
-        <option>Hardware</option>
-    </select>
-    <select id="filterDept">
-        <option value="">All departments</option>
-        <option>CSE</option>
-        <option>CAI</option>
-        <option>CCE</option>
-        <option>AIDS</option>
-        <option>QC</option>
-        <option>ECE</option>
-    </select>
-    <select id="sortBy">
-        <option value="new">Newest first</option>
-        <option value="low">Price: low to high</option>
-        <option value="high">Price: high to low</option>
-    </select>
-</div>
-<div class="product-grid" id="productGrid"></div>
+                    <div class="filters">
+                        <select id="filterCategory">
+                            <option value="">All categories</option>
+                            <option>Book</option>
+                                <option>Notes</option>
+                                <option>Previous Paper</option>
+                                <option>Assignment</option>
+                                <option>Project</option>
+                                <option>Lab Manual</option>
+                                <option>PPT</option>
+                                <option>Word Doc</option>
+                                <option>Software</option>
+                                <option>Hardware</option>
+                        </select>
+                        <select id="filterDept">
+                            <option value="">All departments</option>
+                            <option>CSE</option>
+                            <option>CAI</option>
+                            <option>CCE</option>
+                            <option>AIDS</option>
+                            <option>QC</option>
+                            <option>ECE</option>
+                        </select>
+                        <select id="sortBy">
+                            <option value="new">Newest first</option>
+                            <option value="low">Price: low to high</option>
+                            <option value="high">Price: high to low</option>
+                        </select>
+                    </div>
+                    <div class="product-grid" id="productGrid"></div>
+                </section>
 
                 <aside class="panel cart-panel">
                     <h3>🧺 Your Cart</h3>
@@ -153,7 +176,12 @@
                                 <option value="">Select category</option>
                                 <option>Book</option>
                                 <option>Notes</option>
+                                <option>Previous Paper</option>
+                                <option>Assignment</option>
                                 <option>Project</option>
+                                <option>Lab Manual</option>
+                                <option>PPT</option>
+                                <option>Word Doc</option>
                                 <option>Software</option>
                                 <option>Hardware</option>
                             </select>
@@ -177,9 +205,9 @@
                             <input type="text" id="sellDesc" maxlength="80" placeholder="Condition, edition, etc.">
                         </label>
                         <label>Photo (optional)
-    <input type="file" id="sellPhoto" accept="image/*">
-</label>
-<img id="photoPreview" class="photo-preview" alt="Photo preview" hidden>
+                            <input type="file" id="sellPhoto" accept="image/*">
+                        </label>
+                        <img id="photoPreview" class="photo-preview" alt="Photo preview" hidden>
                         <p class="error" id="sellError"></p>
                         <button class="primary-btn" type="submit">List item</button>
                     </form>
@@ -211,7 +239,12 @@
                                 <option value="">Select category</option>
                                 <option>Book</option>
                                 <option>Notes</option>
+                                <option>Previous Paper</option>
+                                <option>Assignment</option>
                                 <option>Project</option>
+                                <option>Lab Manual</option>
+                                <option>PPT</option>
+                                <option>Word Doc</option>
                                 <option>Software</option>
                                 <option>Hardware</option>
                             </select>
@@ -236,6 +269,26 @@
                     </form>
                 </aside>
             </div>
+        </div>
+
+        <!-- DEPARTMENT VIEW (semester-wise subjects) -->
+        <div class="view" id="view-dept" hidden>
+            <section class="panel">
+                <button class="text-link back-link" id="deptBack">← Back to Home</button>
+                <div class="dept-head">
+                    <div class="dept-icon" id="deptIcon"></div>
+                    <div>
+                        <h2 id="deptTitle"></h2>
+                        <p class="muted" id="deptSub"></p>
+                    </div>
+                </div>
+                <div class="dept-actions">
+                    <button class="outline-btn inline" id="deptBrowse">🛒 Browse resources</button>
+                    <button class="outline-btn inline" id="deptRequest">📩 Request a resource</button>
+                </div>
+                <div class="chips sem-tabs" id="semTabs"></div>
+                <div id="courseList"></div>
+            </section>
         </div>
 
         <!-- ACCOUNT VIEW -->
@@ -318,16 +371,28 @@
                     </details>
                 </section>
 
-                <aside class="panel">
-                    <h3>💬 Send feedback</h3>
-                    <form id="feedbackForm" class="auth-form" novalidate>
-                        <label>Your message
-                            <textarea id="feedbackText" rows="4" maxlength="300" placeholder="Report a problem or suggest an idea..."></textarea>
-                        </label>
-                        <p class="cart-msg" id="feedbackMsg"></p>
-                        <button class="primary-btn" type="submit">Send</button>
-                    </form>
-                </aside>
+                <div class="side-stack">
+                    <aside class="panel">
+                        <h3>💬 Send feedback</h3>
+                        <form id="feedbackForm" class="auth-form" novalidate>
+                            <label>Your message
+                                <textarea id="feedbackText" rows="4" maxlength="300" placeholder="Report a problem or suggest an idea..."></textarea>
+                            </label>
+                            <p class="cart-msg" id="feedbackMsg"></p>
+                            <button class="primary-btn" type="submit">Send</button>
+                        </form>
+                    </aside>
+
+                    <aside class="panel chat-panel">
+                        <h3>🤖 Ask CampusBot</h3>
+                        <div class="chat-log" id="chatLog"></div>
+                        <div class="chat-suggest" id="chatSuggest"></div>
+                        <form id="chatForm" class="chat-form" autocomplete="off">
+                            <input type="text" id="chatInput" maxlength="120" placeholder="Ask a question...">
+                            <button type="submit" class="primary-btn small">Send</button>
+                        </form>
+                    </aside>
+                </div>
             </div>
         </div>
     </main>
@@ -368,6 +433,26 @@
         <button class="link-btn" id="deleteNoteBtn" hidden>Delete my note</button>
     </div>
 </div>
+
+<!-- Course details modal -->
+<div class="overlay" id="courseModal" hidden>
+    <div class="modal course-modal">
+        <div class="modal-head">
+            <h3 id="cmTitle"></h3>
+            <button type="button" class="close-btn" data-close="courseModal">✕</button>
+        </div>
+        <div class="cm-tags" id="cmTags"></div>
+        <div id="cmBody"></div>
+        <h4 class="cm-h">Related resources</h4>
+        <div id="cmRelated"></div>
+        <div class="cm-actions">
+            <button class="primary-btn" id="cmFind">Search on Buy page</button>
+            <button class="outline-btn inline" id="cmRequest">Request this</button>
+            <button class="outline-btn inline" id="cmSell">Sell this</button>
+        </div>
+    </div>
+</div>
+
 <!-- Product details modal -->
 <div class="overlay" id="productModal" hidden>
     <div class="modal">
@@ -382,6 +467,12 @@
         <button class="primary-btn" id="pmAdd">Add to cart</button>
     </div>
 </div>
+
+<script src="departments.js"></script>
+<script src="curriculum-cse.js"></script>
+<script src="curriculum-cai.js"></script>
+<script src="curriculum-cce.js"></script>
+<script src="curriculum-ece.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

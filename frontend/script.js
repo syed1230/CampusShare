@@ -53,15 +53,16 @@ $("#logoutBtn").addEventListener("click", function () {
 
 /* ---------- Page switching ---------- */
 const navLinks = document.querySelectorAll(".sidebar nav a");
-const viewNames = ["home", "buy", "sell", "request", "account", "help"];
+const viewNames = ["home", "buy", "sell", "request", "account", "help", "dept"];
 
 function showView(name) {
     if (!viewNames.includes(name)) name = "home";
     document.querySelectorAll(".view").forEach(function (v) { v.hidden = true; });
     $("#view-" + name).hidden = false;
 
+    const navName = name === "dept" ? "home" : name; // department pages sit under Home
     navLinks.forEach(function (a) {
-        a.classList.toggle("active", a.dataset.view === name);
+        a.classList.toggle("active", a.dataset.view === navName);
     });
 
     if (name === "account") renderAccount();
@@ -109,7 +110,8 @@ searchForm.addEventListener("submit", function (event) {
 
 /* ---------- Buy page: products + cart ---------- */
 const categoryEmoji = {
-    Book: "📕", Notes: "📝", Project: "💻", Software: "💿", Hardware: "🧮"
+    Book: "📕", Notes: "📝", "Previous Paper": "📄", Assignment: "📋", Project: "💻",
+    "Lab Manual": "🧪", PPT: "📊", "Word Doc": "📃", Software: "💿", Hardware: "🧮"
 };
 
 let products = load("products", null);
@@ -453,7 +455,7 @@ function activeNotes() {
 }
 
 function avatarColor(name) {
-    const colors = ["#EA7186", "#7A77B9", "#BD9DEA", "#E08A5B"];
+    const colors = ["#A767FF", "#CE4DDB", "#8E4DEE", "#7C6BD6"];
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
     return colors[Math.abs(hash) % colors.length];
@@ -849,23 +851,525 @@ $("#feedbackForm").addEventListener("submit", function (event) {
 /* ---------- Home: department circles and cards open the Buy page ---------- */
 document.querySelectorAll(".subject").forEach(function (subject) {
     subject.addEventListener("click", function () {
+        showDept(subject.dataset.dept);
+    });
+});
+
+document.querySelectorAll("#view-home .study-item").forEach(function (item) {
+    item.addEventListener("click", function () {
         searchInput.value = "";
-        $("#filterCategory").value = "";
-        $("#filterDept").value = subject.dataset.dept;
+        $("#filterDept").value = "";
+        $("#filterCategory").value = item.dataset.category;
         renderProducts();
         showView("buy");
     });
 });
 
-document.querySelectorAll("#view-home .item").forEach(function (item) {
-    item.addEventListener("click", function () {
-        $("#filterCategory").value = "";
-        $("#filterDept").value = "";
-        searchInput.value = item.dataset.name;
-        renderProducts();
-        showView("buy");
+/* ---------- Departments: semester-wise subjects + related resources ---------- */
+// Course data lives in curriculum-<dept>.js files (see departments.js).
+let currentDept = null;
+let currentSem = 1; // 1-8, or "E" for electives
+let openCourse = null;
+
+function getCurriculum(dept) {
+    return (window.CURRICULUM && window.CURRICULUM[dept]) || null;
+}
+
+function showDept(dept) {
+    currentDept = dept;
+    currentSem = 1;
+    searchInput.value = "";
+    const info = (window.DEPARTMENTS && window.DEPARTMENTS[dept]) || { name: dept, icon: "🎓" };
+    const data = getCurriculum(dept);
+
+    $("#deptIcon").textContent = info.icon;
+    $("#deptTitle").textContent = dept + " · " + info.name;
+    $("#deptSub").textContent = data ? data.program : "Syllabus coming soon";
+
+    renderDept();
+    showView("dept");
+    window.scrollTo(0, 0);
+}
+
+function renderDept() {
+    const data = getCurriculum(currentDept);
+    const tabs = $("#semTabs");
+    const list = $("#courseList");
+    tabs.innerHTML = "";
+    list.innerHTML = "";
+
+    if (!data) {
+        tabs.hidden = true;
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "The semester-wise syllabus for " + currentDept +
+            " has not been added yet. You can still browse resources and request what you need.";
+        list.appendChild(empty);
+        return;
+    }
+    tabs.hidden = false;
+
+    data.semesters.forEach(function (sem) {
+        tabs.appendChild(makeSemTab("Sem " + sem.n, sem.n));
     });
+    tabs.appendChild(makeSemTab("Electives", "E"));
+
+    if (currentSem === "E") {
+        data.electives.forEach(function (group) {
+            const title = document.createElement("h4");
+            title.className = "elective-title";
+            title.textContent = group.g;
+            list.appendChild(title);
+            group.courses.forEach(function (course) { list.appendChild(makeCourseCard(course, group.g)); });
+        });
+    } else {
+        const sem = data.semesters.find(function (s) { return s.n === currentSem; });
+        let credits = 0;
+        sem.courses.forEach(function (course) {
+            const cr = parseInt(course.cr, 10);
+            if (!isNaN(cr) && String(course.cr).indexOf("[") === -1) credits += cr;
+            list.appendChild(makeCourseCard(course, "Semester " + sem.n));
+        });
+        const total = document.createElement("p");
+        total.className = "muted course-total";
+        total.textContent = "Total credits: " + credits + " · " + sem.courses.length + " courses";
+        list.appendChild(total);
+    }
+    filterItems();
+}
+
+function makeSemTab(label, value) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (currentSem === value ? " selected" : "");
+    chip.textContent = label;
+    chip.addEventListener("click", function () {
+        currentSem = value;
+        renderDept();
+    });
+    return chip;
+}
+
+function makeCourseCard(course, groupName) {
+    const card = document.createElement("div");
+    card.className = "course-card";
+    card.dataset.name = (course.t + " " + course.c + " " + groupName).toLowerCase();
+
+    const info = document.createElement("div");
+    const title = document.createElement("h4");
+    title.textContent = course.t;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const bits = [];
+    if (course.c) bits.push(course.c);
+    if (course.l) bits.push("L-T-P " + course.l);
+    if (course.cr) bits.push(course.cr + (course.cr === "P/F" ? "" : " credits"));
+    meta.textContent = bits.join(" · ") || "Choose from the Electives tab";
+    info.append(title, meta);
+
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.textContent = "›";
+
+    card.append(info, arrow);
+    card.addEventListener("click", function () {
+        if (!course.c) { currentSem = "E"; renderDept(); window.scrollTo(0, 0); return; }
+        openCourseModal(course, groupName);
+    });
+    return card;
+}
+
+/* Words used to find related listings */
+const STOP_WORDS = ["and", "for", "the", "with", "using", "introduction", "principles", "fundamentals",
+    "foundations", "foundation", "advanced", "systems", "system", "engineering", "laboratory", "programme",
+    "project", "phase", "free", "elective", "life", "skills", "engineers", "management", "analysis",
+    "design", "applications", "techniques", "computing"];
+const ALIASES = {
+    database: ["dbms"], dbms: ["database"], operating: ["os"], structures: ["dsa"], algorithms: ["dsa"],
+    object: ["oop"], oriented: ["oop"], learning: ["ml"], networks: ["cn", "networking"],
+    mathematics: ["maths"], calculus: ["maths"], algebra: ["maths"], optimization: ["maths"],
+    probability: ["maths"], programming: ["code"], intelligence: ["ai"], cyber: ["security"]
+};
+
+function courseKeywords(title) {
+    const words = title.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(function (w) {
+        return w.length >= 3 && STOP_WORDS.indexOf(w) === -1;
+    });
+    const all = [];
+    words.forEach(function (w) {
+        all.push(w);
+        (ALIASES[w] || []).forEach(function (a) { all.push(a); });
+    });
+    return all.filter(function (w, i) { return all.indexOf(w) === i; });
+}
+
+function wordsOf(text) {
+    return text.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/);
+}
+
+function scoreMatch(text, keywords) {
+    const words = wordsOf(text);
+    let score = 0;
+    keywords.forEach(function (k) { if (words.indexOf(k) !== -1) score++; });
+    return score;
+}
+
+function openCourseModal(course, groupName) {
+    openCourse = course;
+    $("#cmTitle").textContent = course.t;
+
+    const tags = $("#cmTags");
+    tags.innerHTML = "";
+    [course.c, groupName, course.l ? "L-T-P " + course.l : "", course.cr ? course.cr + (course.cr === "P/F" ? "" : " credits") : ""]
+        .filter(Boolean).forEach(function (text) {
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = text;
+            tags.appendChild(tag);
+        });
+
+    const body = $("#cmBody");
+    body.innerHTML = "";
+    if (course.o) {
+        const obj = document.createElement("p");
+        obj.className = "cm-obj";
+        obj.textContent = course.o;
+        body.appendChild(obj);
+    }
+    if (course.u && course.u.length) {
+        const h = document.createElement("h4");
+        h.className = "cm-h";
+        h.textContent = "Topics";
+        const ul = document.createElement("ul");
+        ul.className = "topic-list";
+        course.u.forEach(function (u, i) {
+            const li = document.createElement("li");
+            const b = document.createElement("b");
+            b.textContent = "Unit " + (i + 1) + ": ";
+            li.append(b, document.createTextNode(u));
+            ul.appendChild(li);
+        });
+        body.append(h, ul);
+    }
+    if (course.r) {
+        const h = document.createElement("h4");
+        h.className = "cm-h";
+        h.textContent = "Books and references";
+        const p = document.createElement("p");
+        p.className = "muted cm-ref";
+        p.textContent = course.r;
+        body.append(h, p);
+    }
+    if (!course.o && !(course.u && course.u.length) && !course.r) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = "Detailed topics for this course are not in the syllabus file.";
+        body.appendChild(p);
+    }
+
+    renderRelated(course);
+    openModal("courseModal");
+}
+
+function renderRelated(course) {
+    const box = $("#cmRelated");
+    box.innerHTML = "";
+    const keywords = courseKeywords(course.t);
+
+    const listings = products.map(function (p) {
+        return { p: p, score: scoreMatch(p.name + " " + p.category, keywords) };
+    }).filter(function (x) { return x.score > 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, 5);
+
+    const asks = requests.filter(function (r) {
+        return !r.fulfilled && scoreMatch(r.title, keywords) > 0;
+    }).slice(0, 3);
+
+    if (listings.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No listings yet for this subject. Be the first to sell something for it!";
+        box.appendChild(empty);
+    }
+
+    listings.forEach(function (x) {
+        const p = x.p;
+        const row = document.createElement("div");
+        row.className = "related-row";
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = (categoryEmoji[p.category] || "📦") + " " + p.name + " · ₹" + p.price + " · by " + p.seller;
+
+        const view = document.createElement("button");
+        view.type = "button";
+        view.className = "text-link";
+        view.textContent = "View";
+        view.addEventListener("click", function () { openProduct(p); });
+
+        row.append(name, view);
+        box.appendChild(row);
+    });
+
+    if (asks.length) {
+        const h = document.createElement("p");
+        h.className = "muted related-note";
+        h.textContent = "Students looking for this:";
+        box.appendChild(h);
+        asks.forEach(function (r) {
+            const row = document.createElement("div");
+            row.className = "related-row";
+            const name = document.createElement("span");
+            name.className = "name";
+            name.textContent = "🔎 " + r.title + " · by " + r.author;
+            row.appendChild(name);
+            box.appendChild(row);
+        });
+    }
+}
+
+function goPrefillSell() {
+    closeModal("courseModal");
+    showView("sell");
+    $("#sellTitle").value = openCourse ? openCourse.t : "";
+    if (currentDept) $("#sellDept").value = currentDept;
+}
+function goPrefillRequest(titleText) {
+    closeModal("courseModal");
+    showView("request");
+    $("#reqTitle").value = titleText || "";
+    if (currentDept) $("#reqDept").value = currentDept;
+}
+
+$("#cmFind").addEventListener("click", function () {
+    closeModal("courseModal");
+    $("#filterCategory").value = "";
+    $("#filterDept").value = "";
+    // Search with the keyword that matches the most listings
+    let best = "";
+    let bestCount = -1;
+    if (openCourse) {
+        courseKeywords(openCourse.t).forEach(function (k) {
+            const count = products.filter(function (p) { return scoreMatch(p.name + " " + p.category, [k]) > 0; }).length;
+            if (count > bestCount) { best = k; bestCount = count; }
+        });
+    }
+    searchInput.value = best;
+    renderProducts();
+    showView("buy");
 });
+$("#cmRequest").addEventListener("click", function () {
+    $("#reqCategory").value = "Notes";
+    goPrefillRequest(openCourse ? openCourse.t : "");
+});
+$("#cmSell").addEventListener("click", goPrefillSell);
+
+$("#deptBack").addEventListener("click", function () { showView("home"); });
+$("#deptBrowse").addEventListener("click", function () {
+    searchInput.value = "";
+    $("#filterCategory").value = "";
+    $("#filterDept").value = currentDept;
+    renderProducts();
+    showView("buy");
+});
+$("#deptRequest").addEventListener("click", function () {
+    $("#reqCategory").value = "";
+    goPrefillRequest("");
+});
+
+/* ---------- CampusBot: a small helper on the Help page ---------- */
+// It is rule-based (it matches words in your question). It answers from this site's
+// help topics, the syllabus data and the current listings. A real AI can be connected later.
+const chatLog = $("#chatLog");
+
+function addChat(role, text, actions) {
+    const msg = document.createElement("div");
+    msg.className = "msg " + role;
+    msg.textContent = text;
+    if (actions && actions.length) {
+        const row = document.createElement("div");
+        row.className = "msg-actions";
+        actions.forEach(function (a) {
+            let el;
+            if (a.href) {
+                el = document.createElement("a");
+                el.href = a.href;
+                el.target = "_blank";
+                el.rel = "noopener noreferrer";
+            } else {
+                el = document.createElement("button");
+                el.type = "button";
+                el.addEventListener("click", a.run);
+            }
+            el.textContent = a.label;
+            row.appendChild(el);
+        });
+        msg.appendChild(row);
+    }
+    chatLog.appendChild(msg);
+    chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function goTo(view, label) {
+    return { label: label, run: function () { showView(view); window.scrollTo(0, 0); } };
+}
+
+const BOT_TOPICS = [
+    { re: /\b(hi|hello|hey|hii|namaste)\b/,
+      reply: "Hi! I can help with buying, selling, requests, notes, subjects, tools and coding sites. What would you like to know?" },
+    { re: /(sell|list(ing)?|upload).*(item|book|note|project|photo|paper)|how.*sell|\bsell\b|photo/,
+      reply: "To sell: open the Sell page, fill in the title, category, department and price (you can add a photo), then tap List item. It shows up on the Buy page straight away.",
+      go: [goTo("sell", "Open Sell page")] },
+    { re: /\b(buy|purchase|cart|checkout|payment|pay)\b/,
+      reply: "To buy: open the Buy page, tap Add to cart on an item, and check your cart on the same page. Checkout and payment are not connected yet, so meet inside the campus to exchange items.",
+      go: [goTo("buy", "Open Buy page")] },
+    { re: /request|can'?t find|cannot find|not available|looking for/,
+      reply: "If you can't find something, post it on the Request page. Other students can reply with 'I have this', and you can mark it as fulfilled later.",
+      go: [goTo("request", "Open Request page")] },
+    { re: /(share|post|add|reply).*note|note.*(24|hour|expire|bubble|instagram)|\bthought\b|\bdoubt\b/,
+      reply: "Notes are short messages (60 characters) at the top of the page. Share a thought, info or doubt. Others can reply, and your note disappears after 24 hours." },
+    { re: /dark|light|theme|mode/,
+      reply: "Tap the ☀️ / 🌙 button next to the search bar to switch between dark and light mode. CampusShare remembers your choice." },
+    { re: /password|forgot|login|log in|sign ?up|register|account|logout|log out/,
+      reply: "Use Login / Sign Up on the first screen. If you forgot your password, tap 'Forgot password?' on the login page. You can change your department on the Account page.",
+      go: [goTo("account", "Open Account page")] },
+    { re: /previous paper|question paper|assignment|lab manual|\bppt|slides|word doc|study material/,
+      reply: "Study materials (previous papers, assignments, projects, lab manuals, PPTs, Word docs and notes) are on the Home page under Study Materials. Tap one to see what students have listed." ,
+      go: [goTo("home", "Go to Home")] },
+    { re: /feedback|complain|problem|bug|report/,
+      reply: "You can send feedback with the form just above this chat. Write at least 5 characters and tap Send." },
+    { re: /thank|thanks|thx/,
+      reply: "You're welcome! Ask me anything else." }
+];
+
+const DEPT_WORDS = ["cse", "cai", "cce", "aids", "qc", "ece"];
+const NUM_WORDS = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8 };
+
+function botSemesterAnswer(q) {
+    let sem = null;
+    let m = q.match(/sem(?:ester)?\s*(\d)/) || q.match(/(\d)(?:st|nd|rd|th)?\s*sem/);
+    if (m) sem = parseInt(m[1], 10);
+    Object.keys(NUM_WORDS).forEach(function (w) {
+        if (q.indexOf(w) !== -1 && /sem/.test(q)) sem = NUM_WORDS[w];
+    });
+    if (!sem || sem < 1 || sem > 8) return false;
+
+    let dept = DEPT_WORDS.find(function (d) { return new RegExp("\\b" + d + "\\b").test(q); });
+    dept = dept ? dept.toUpperCase() : (currentUser && currentUser.dept) || "CSE";
+
+    const data = getCurriculum(dept);
+    if (!data) {
+        addChat("bot", "The " + dept + " syllabus has not been added yet.", [goTo("home", "Go to Home")]);
+        return true;
+    }
+    const courses = data.semesters[sem - 1].courses;
+    addChat("bot", dept + " · Semester " + sem + " subjects:\n" + courses.map(function (c) { return "• " + c.t; }).join("\n"), [
+        { label: "Open " + dept + " page", run: function () { showDept(dept); currentSem = sem; renderDept(); } }
+    ]);
+    return true;
+}
+
+function botCourseAnswer(q) {
+    const GENERIC = ["tell", "about", "what", "whats", "explain", "subject", "subjects", "syllabus", "topics", "topic",
+        "show", "semester", "credits", "course", "courses", "are", "how", "does", "please", "give", "info",
+        "information", "details", "the", "and", "for", "with", "which", "this", "that", "from"];
+    const keys = wordsOf(q).filter(function (w) {
+        return w.length >= 3 && GENERIC.indexOf(w) === -1 && STOP_WORDS.indexOf(w) === -1 && DEPT_WORDS.indexOf(w) === -1;
+    });
+    if (keys.length === 0) return false;
+
+    let best = null;
+    Object.keys(window.CURRICULUM || {}).forEach(function (dept) {
+        const data = window.CURRICULUM[dept];
+        data.semesters.forEach(function (sem) {
+            sem.courses.forEach(function (c) {
+                if (!c.c) return;
+                const matched = keys.filter(function (k) { return wordsOf(c.t).indexOf(k) !== -1; }).length;
+                const ratio = matched / keys.length;
+                if (matched > 0 && ratio >= 0.6 && (!best || matched > best.matched || (matched === best.matched && dept === (currentUser && currentUser.dept)))) {
+                    best = { matched: matched, dept: dept, sem: sem.n, course: c };
+                }
+            });
+        });
+    });
+    if (!best) return false;
+
+    const c = best.course;
+    let text = c.t + " (" + c.c + ")\n" + best.dept + " · Semester " + best.sem + " · " + (c.cr || "?") + " credits";
+    if (c.u && c.u.length) text += "\nTopics: " + c.u[0];
+    addChat("bot", text, [
+        { label: "Open " + best.dept + " page", run: function () { showDept(best.dept); currentSem = best.sem; renderDept(); } },
+        { label: "Related resources", run: function () { openCourseModal(c, "Semester " + best.sem); } }
+    ]);
+    return true;
+}
+
+function botToolAnswer(q) {
+    const links = Array.from(document.querySelectorAll("#view-home a.item"));
+    const found = links.filter(function (a) {
+        const name = a.querySelector("small").textContent.toLowerCase();
+        return q.indexOf(name) !== -1 || q.replace(/\s/g, "").indexOf(name.replace(/\s/g, "")) !== -1;
+    });
+    if (found.length === 0) return false;
+    addChat("bot", "Here you go:", found.slice(0, 3).map(function (a) {
+        return { label: a.querySelector("small").textContent, href: a.href };
+    }));
+    return true;
+}
+
+function botListingAnswer(q) {
+    if (!/(available|have|any|anyone|selling|find|looking|show|buy)/.test(q)) return false;
+    const keys = courseKeywords(q).filter(function (k) {
+        return ["available", "have", "any", "anyone", "selling", "find", "looking", "show", "buy", "there", "listing", "listings"].indexOf(k) === -1;
+    });
+    if (keys.length === 0) return false;
+    const hits = products.filter(function (p) {
+        return scoreMatch(p.name + " " + p.category + " " + p.dept, keys) > 0;
+    }).slice(0, 4);
+    if (hits.length === 0) return false;
+    addChat("bot", "I found " + hits.length + " listing(s):\n" + hits.map(function (p) {
+        return "• " + p.name + " · ₹" + p.price + " · by " + p.seller;
+    }).join("\n"), [goTo("buy", "Open Buy page")]);
+    return true;
+}
+
+function botReply(question) {
+    const q = question.toLowerCase().replace(/[?!.,]/g, " ").replace(/\s+/g, " ").trim();
+    if (q === "") return;
+
+    if (botSemesterAnswer(q)) return;
+    if (botToolAnswer(q)) return;
+    for (let i = 0; i < BOT_TOPICS.length; i++) {
+        if (BOT_TOPICS[i].re.test(q)) { addChat("bot", BOT_TOPICS[i].reply, BOT_TOPICS[i].go); return; }
+    }
+    if (botCourseAnswer(q)) return;
+    if (botListingAnswer(q)) return;
+
+    addChat("bot", "Sorry, I don't know that one yet. Try asking about buying, selling, requests, notes, a subject name, a semester (like 'CSE sem 3 subjects') or a tool like LeetCode. You can also send feedback with the form above.");
+}
+
+$("#chatForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const text = $("#chatInput").value.trim();
+    if (text === "") return;
+    addChat("me", text);
+    $("#chatInput").value = "";
+    setTimeout(function () { botReply(text); }, 250);
+});
+
+["How do I sell something?", "CSE sem 3 subjects", "Where is LeetCode?", "Find DBMS notes"].forEach(function (q) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.textContent = q;
+    chip.addEventListener("click", function () {
+        addChat("me", q);
+        setTimeout(function () { botReply(q); }, 250);
+    });
+    $("#chatSuggest").appendChild(chip);
+});
+
+addChat("bot", "Hi! I'm CampusBot 👋 Ask me how CampusShare works, what subjects are in a semester, or where to find a tool. I answer from this site's help topics, syllabus and listings.");
 
 /* ---------- Start ---------- */
 renderNotes();
